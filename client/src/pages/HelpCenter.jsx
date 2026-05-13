@@ -47,7 +47,7 @@ const HelpCenter = () => {
                     <div style={styles.section}>
                         <h2 style={styles.heading}>About the Platform</h2>
                         <p>
-                            The <strong>National Unified Citizen Grievance & Governance Platform</strong> is a Digital Public Infrastructure (DPI) initiative designed to streamline the interaction between citizens and government bodies.
+                            The <strong>National Unified Governance Intelligence Platform (NUGIP)</strong> is a Digital Public Infrastructure (DPI) initiative designed to streamline the interaction between citizens and government bodies.
                         </p>
                         <p>
                             <strong>Mission:</strong> To provide a transparent, efficient, and accountable mechanism for grievance redressal across all levels of governance (National, State, District).

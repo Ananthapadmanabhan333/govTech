@@ -15,13 +15,14 @@ export default function GovHeader() {
                         width: '50px', height: '50px', background: '#ccc', borderRadius: '50%',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#000'
                     }}>
-                        Emblem
+                        NUGIP
                     </div>
                     <div>
                         <h1 style={{ margin: 0, fontSize: '1.2rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                            Unified Citizen Grievance Redressal
+                            National Unified Governance Intelligence Platform (NUGIP)
                         </h1>
-                        <span style={{ fontSize: '0.8rem', opacity: 0.8 }}>Government of India Initiative</span>
+                        <span style={{ fontSize: '0.8rem', opacity: 0.8, display: 'block' }}>Government of India Initiative</span>
+                        <span style={{ fontSize: '0.75rem', opacity: 0.9, fontWeight: '500' }}>AI-Assisted Governance Intelligence Infrastructure</span>
                     </div>
                 </div>
 

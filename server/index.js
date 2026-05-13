@@ -41,14 +41,16 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Rate limiting (apply to all routes)
 // Rate limiting (apply to all routes)
-// app.use(apiLimiter);
+app.use('/api', apiLimiter);
 
 // Audit logging
-// app.use(auditLogger);
+app.use(auditLogger);
 
 // ============ ROUTES ============
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/profile', require('./routes/profile'));
+app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/reports', require('./routes/reports'));
 
 try {
     app.use('/api/grievances', require('./routes/grievances'));
@@ -79,7 +81,7 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/', (req, res) => {
-    res.send('GovTech National Unified Grievance Platform API - Production Ready');
+    res.send('GovTech National Unified Governance Intelligence Platform API - Production Ready');
 });
 
 // ============ ERROR HANDLING ============
@@ -120,10 +122,10 @@ const startServer = async () => {
         startEscalationService();
         console.log('✓ SLA Escalation Service started.');
 
-        // Start AI Background Jobs
-        // const { startScheduler } = require('./services/scheduler');
-        // startScheduler();
-        // console.log('✓ AI Scheduler started.');
+        // Start NUGIP AI Anomaly Job
+        const { startAnomalyDetection } = require('./services/anomalyService');
+        startAnomalyDetection();
+        console.log('✓ AI Anomaly Detection Job scheduled.');
 
         app.listen(PORT, () => {
             console.log(`✓ Server running on port ${PORT}`);

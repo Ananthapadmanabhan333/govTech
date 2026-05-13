@@ -21,6 +21,11 @@ const AIInsight = require('./AIInsight');
 const ChatbotLog = require('./ChatbotLog');
 const CitizenProfile = require('./CitizenProfile');
 const LoginHistory = require('./LoginHistory');
+const AnomalyEvent = require('./AnomalyEvent');
+const AIAuditLog = require('./AIAuditLog');
+const GovernanceStressIndex = require('./GovernanceStressIndex');
+const EarlyWarning = require('./EarlyWarning');
+const KnowledgeGraphEdge = require('./KnowledgeGraphEdge');
 
 // ============ RELATIONSHIPS ============
 
@@ -84,13 +89,6 @@ Notification.belongsTo(User, { foreignKey: 'userId', as: 'recipient' });
 Grievance.hasMany(Notification, { foreignKey: 'grievanceId' });
 Notification.belongsTo(Grievance, { foreignKey: 'grievanceId' });
 
-// ActionLog Relationships (Legacy - keeping for backward compatibility)
-Grievance.hasMany(ActionLog, { foreignKey: 'grievanceId' });
-ActionLog.belongsTo(Grievance, { foreignKey: 'grievanceId' });
-
-User.hasMany(ActionLog, { foreignKey: 'performedBy' });
-ActionLog.belongsTo(User, { as: 'actor', foreignKey: 'performedBy' });
-
 // SLA Rules links
 Department.hasMany(SLARule, { foreignKey: 'departmentId' });
 SLARule.belongsTo(Department, { foreignKey: 'departmentId' });
@@ -111,31 +109,41 @@ CitizenProfile.belongsTo(User, { foreignKey: 'userId' });
 User.hasMany(LoginHistory, { foreignKey: 'userId', as: 'loginHistory' });
 LoginHistory.belongsTo(User, { foreignKey: 'userId' });
 
+// ActionLog Relationships
+Grievance.hasMany(ActionLog, { foreignKey: 'grievanceId', as: 'actionLogs' });
+ActionLog.belongsTo(Grievance, { foreignKey: 'grievanceId', as: 'grievance' });
+
 // AuditLog Relationships (Read-only, no foreign key constraints to prevent deletion issues)
 // AuditLog is intentionally decoupled for immutability
 
-module.exports = {
-    sequelize,
+// Store models in an object
+const db = {
     User,
-    Department,
-    Grievance,
-    ActionLog,
-    SLAConfig,
-    Jurisdiction,
-    SLARule,
     GrievanceCategory,
+    Grievance,
+    Department,
     GrievanceStatusLog,
-    EscalationLevel,
-    AIPrediction,
-    Notification,
-    AuditLog,
-    Tenant,
-    AICluster,
-    AIRiskScore,
-    AIInsight,
-    AIInsight,
-    ChatbotLog,
     CitizenProfile,
-    LoginHistory
+    Jurisdiction,
+    Tenant,
+    SLAConfig,
+    SLARule,
+    ChatbotLog,
+    LoginHistory,
+    Notification,
+    EscalationLevel,
+    AIInsight,
+    AIRiskScore,
+    AIPrediction,
+    AICluster,
+    AuditLog,
+    ActionLog,
+    AnomalyEvent,
+    AIAuditLog,
+    GovernanceStressIndex,
+    EarlyWarning,
+    KnowledgeGraphEdge,
+    sequelize
 };
 
+module.exports = db;

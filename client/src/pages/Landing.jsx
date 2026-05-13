@@ -15,8 +15,14 @@ export default function Landing() {
     // Official State
     const [formData, setFormData] = useState({ email: '', password: '' });
 
+    // MFA State
+    const [isMfaStep, setIsMfaStep] = useState(false);
+    const [mfaToken, setMfaToken] = useState('');
+    const [mfaOtp, setMfaOtp] = useState('');
+    const [mfaMessage, setMfaMessage] = useState('');
+
     const [error, setError] = useState('');
-    const { login, sendOtp, verifyOtp } = useAuth();
+    const { login, verifyMfa, sendOtp, verifyOtp } = useAuth();
     const navigate = useNavigate();
 
     const handleOtpSubmit = async (e) => {
@@ -46,10 +52,27 @@ export default function Landing() {
         e.preventDefault();
         setError('');
         try {
-            await login(formData.email, formData.password);
-            navigate('/dashboard');
+            const res = await login(formData.email, formData.password);
+            if (res && res.requiresMfa) {
+                setIsMfaStep(true);
+                setMfaToken(res.tempToken);
+                setMfaMessage(res.message);
+            } else {
+                navigate('/dashboard');
+            }
         } catch (err) {
             setError(err.response?.data?.error || 'Authentication failed.');
+        }
+    };
+
+    const handleMfaSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+        try {
+            await verifyMfa(mfaOtp, mfaToken);
+            navigate('/dashboard');
+        } catch (err) {
+            setError(err.response?.data?.error || 'MFA Verification failed.');
         }
     };
 
@@ -79,7 +102,7 @@ export default function Landing() {
                                 About the Portal
                             </h3>
                             <p style={{ fontSize: '14px', textAlign: 'justify' }}>
-                                The Unified Citizen Grievance Redressal System is an initiative of the Government to ensure transparent
+                                The National Unified Governance Intelligence Platform (NUGIP) is an initiative of the Government to ensure transparent
                                 and accountable governance. This platform enables citizens to lodge their grievances related to
                                 various departments such as Roads, Water Supply, Electricity, and Sanitation from a single portal.
                             </p>
@@ -165,6 +188,31 @@ export default function Landing() {
                                         </div>
                                     </>
                                 )}
+                            </form>
+                        ) : isMfaStep ? (
+                            // MFA FLOW FOR OFFICIALS
+                            <form onSubmit={handleMfaSubmit}>
+                                <div style={{ textAlign: 'center', marginBottom: '10px', color: 'green', fontSize: '12px' }}>
+                                    {mfaMessage}
+                                </div>
+                                <label>Enter Security Code <span style={{ color: 'red' }}>*</span></label>
+                                <input
+                                    type="text"
+                                    className="input-field"
+                                    placeholder="XXXXXX"
+                                    value={mfaOtp}
+                                    onChange={(e) => setMfaOtp(e.target.value)}
+                                    required
+                                    style={{ letterSpacing: '5px', textAlign: 'center', fontSize: '1.2rem' }}
+                                />
+                                <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '10px', background: 'var(--gov-secondary)' }}>
+                                    Complete Secure Login
+                                </button>
+                                <div style={{ textAlign: 'center', marginTop: '10px' }}>
+                                    <a href="#" onClick={(e) => { e.preventDefault(); setIsMfaStep(false); }} style={{ fontSize: '12px' }}>
+                                        Cancel
+                                    </a>
+                                </div>
                             </form>
                         ) : (
                             // OFFICIAL LOGIN FLOW

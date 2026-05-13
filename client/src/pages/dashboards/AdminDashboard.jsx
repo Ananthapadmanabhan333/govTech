@@ -138,7 +138,7 @@ export default function AdminDashboard({ user }) {
                             grievances.slice(0, 10).map(g => (
                                 <tr key={g.id}>
                                     <td>#{g.id}</td>
-                                    <td>{format(new Date(g.createdAt), 'dd/MM/yy')}</td>
+                                    <td>{g.createdAt ? format(new Date(g.createdAt), 'dd/MM/yy') : 'N/A'}</td>
                                     <td>{g.location || 'N/A'}</td>
                                     <td>{g.category}</td>
                                     <td>{g.title}</td>

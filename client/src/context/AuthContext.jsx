@@ -24,10 +24,28 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (email, password) => {
         const res = await axios.post('/auth/login', { email, password });
+
+        if (res.data.requiresMfa) {
+            return res.data; // Return the MFA payload to the caller (Landing.jsx)
+        }
+
+        // Standard Login
         localStorage.setItem('token', res.data.token);
         localStorage.setItem('user', JSON.stringify(res.data.user));
         axios.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`;
         setUser(res.data.user);
+        return res.data;
+    };
+
+    const verifyMfa = async (otp, tempToken) => {
+        const res = await axios.post('/auth/mfa-verify', { otp }, {
+            headers: { Authorization: `Bearer ${tempToken}` }
+        });
+        localStorage.setItem('token', res.data.token);
+        localStorage.setItem('user', JSON.stringify(res.data.user));
+        axios.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`;
+        setUser(res.data.user);
+        return res.data;
     };
 
     const sendOtp = async (phone) => {
@@ -60,7 +78,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, login, sendOtp, verifyOtp, verifyIdentity, logout, loading }}>
+        <AuthContext.Provider value={{ user, login, verifyMfa, sendOtp, verifyOtp, verifyIdentity, logout, loading }}>
             {!loading && children}
         </AuthContext.Provider>
     );

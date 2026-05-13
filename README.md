@@ -1,4 +1,4 @@
-# 🏛️ National Unified Citizen Grievance & Accountability Platform
+# 🏛️ National Unified Governance Intelligence Platform (NUGIP)
 
 ## 🚀 Production-Ready Enterprise B2G SaaS Platform
 

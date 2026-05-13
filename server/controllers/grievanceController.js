@@ -1,5 +1,6 @@
 const { Grievance, ActionLog, User, Department, SLAConfig, Jurisdiction } = require('../models');
 const aiService = require('../services/aiService');
+const { buildGrievanceEdges } = require('../services/knowledgeGraphService');
 const { Op } = require('sequelize');
 
 // Helper to map Category -> Department Code
@@ -75,13 +76,19 @@ exports.createGrievance = async (req, res) => {
             predictedSLA: slaDeadline
         });
 
-        // 5. Log Action
+        // 5. NUGIP AI Microservice Enrichment (Features 1, 2, 3, 4)
+        // Call the external Python Microservice and enrich the DB record
+        await aiService.enrichGrievance(grievance);
+
+        // 6. Log Action
         await ActionLog.create({
             grievanceId: grievance.id,
             performedBy: userId,
             action: 'SUBMISSION',
             details: `Grievance submitted. Assigned to ${department.name}. SLA: ${slaHours}h. AI Risk: ${riskLevel}`
         });
+
+        await grievance.reload();
 
         res.status(201).json(grievance);
     } catch (error) {
@@ -121,7 +128,12 @@ exports.getAllGrievances = async (req, res) => {
         }
         // 4. SuperAdmin: Sees ALL (no filters)
 
-        const grievances = await Grievance.findAll({
+        // 5. Pagination
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 20;
+        const offset = (page - 1) * limit;
+
+        const { count, rows } = await Grievance.findAndCountAll({
             where,
             include: [
                 {
@@ -136,9 +148,17 @@ exports.getAllGrievances = async (req, res) => {
             order: [
                 ['priority', 'DESC'], // Critical first
                 ['slaDeadline', 'ASC'] // Closest deadline first
-            ]
+            ],
+            limit,
+            offset
         });
-        res.json(grievances);
+
+        res.json({
+            totalItems: count,
+            totalPages: Math.ceil(count / limit),
+            currentPage: page,
+            grievances: rows
+        });
     } catch (error) {
         console.error('Fetch Grievances Error:', error);
         res.status(500).json({ error: error.message });
@@ -168,6 +188,11 @@ exports.updateStatus = async (req, res) => {
         }
 
         await grievance.save();
+
+        // Trigger Knowledge Graph edge creation on resolution
+        if (status === 'Resolved') {
+            buildGrievanceEdges(grievance).catch(err => console.error('[KG] Edge build failed silently:', err.message));
+        }
 
         await ActionLog.create({
             grievanceId: grievance.id,

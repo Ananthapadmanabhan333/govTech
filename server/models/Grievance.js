@@ -115,6 +115,44 @@ const Grievance = sequelize.define('Grievance', {
         type: DataTypes.DATE, // AI adjusted SLA based on load
         allowNull: true
     },
+    // Feature 1: AI Classification
+    predictedDepartment: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        comment: 'AI Predicted Department'
+    },
+    confidenceScore: {
+        type: DataTypes.FLOAT,
+        allowNull: true,
+        comment: 'AI Confidence Score (0-1)'
+    },
+    classificationExplanation: {
+        type: DataTypes.JSON,
+        allowNull: true,
+        comment: 'JSON explanation keywords'
+    },
+    isManuallyOverridden: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        comment: 'Flag for manual override by officer'
+    },
+    // Feature 3: SLA Breach Risk Prediction
+    slaRiskProbability: {
+        type: DataTypes.FLOAT,
+        allowNull: true,
+        comment: 'Probability of SLA breach (0-1)'
+    },
+    slaRiskFlag: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        comment: 'Flagged as high risk for SLA breach'
+    },
+    // Feature 4: Duplicate Detection
+    duplicateClusterId: {
+        type: DataTypes.UUID,
+        allowNull: true,
+        comment: 'Cluster ID for duplicate checking'
+    },
     // Citizen Feedback
     citizenRating: {
         type: DataTypes.INTEGER,

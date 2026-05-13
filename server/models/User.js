@@ -99,6 +99,16 @@ const User = sequelize.define('User', {
         type: DataTypes.TEXT,
         allowNull: true,
         comment: 'JWT refresh token'
+    },
+    mfaSecret: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        comment: 'Multi-factor authentication secret key'
+    },
+    mfaEnabled: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        comment: 'Is MFA enabled for this user'
     }
 }, {
     timestamps: true,

@@ -93,6 +93,7 @@ export default function OfficialDashboard({ user, view }) {
                             <th>Category</th>
                             <th>Subject</th>
                             <th>Date</th>
+                            <th>Location</th> {/* Added Location column header */}
                             <th>Status/Risk</th>
                             <th>Actions</th>
                         </tr>
@@ -122,7 +123,7 @@ export default function OfficialDashboard({ user, view }) {
                                         </div>
                                     )}
                                 </td>
-                                <td>{format(new Date(g.createdAt), 'dd/MM/yyyy')}</td>
+                                <td>{g.createdAt ? format(new Date(g.createdAt), 'dd/MM/yyyy') : 'N/A'}</td>
                                 <td>
                                     <div>{g.status}</div>
                                     {g.severityScore > 70 && (

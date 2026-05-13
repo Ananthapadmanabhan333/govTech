@@ -9,9 +9,15 @@ export default function CitizenDashboard({ user, view }) {
     const fetchGrievances = async () => {
         try {
             const res = await axios.get('/grievances');
-            setGrievances(res.data);
+            if (Array.isArray(res.data)) {
+                setGrievances(res.data);
+            } else {
+                console.error('Expected array of grievances, got:', res.data);
+                setGrievances([]);
+            }
         } catch (error) {
             console.error('Error fetching grievances', error);
+            setGrievances([]);
         }
     };
 
@@ -84,7 +90,7 @@ function GrievanceTable({ grievances }) {
                             <td>#{g.id}</td>
                             <td>{g.category}</td>
                             <td>{g.title}</td>
-                            <td>{format(new Date(g.createdAt), 'dd/MM/yyyy')}</td>
+                            <td>{g.createdAt ? format(new Date(g.createdAt), 'dd/MM/yyyy') : 'N/A'}</td>
                             <td>
                                 <span className="badge" style={{
                                     background: g.status === 'Resolved' ? '#d4edda' : '#fff3cd',
